@@ -212,3 +212,16 @@ def test_ecommerce_scenario_and_sample():
     m = metrics.compute(rules.apply_rules(logs, perfect_judge(logs), ec, threshold=0.6))
     assert m["badcase"] == 6 and m["high_priority"] == 1 and m["negative"] == 4
     assert m["self_check"]["recall"] == 1 and m["self_check"]["precision"] == 1
+
+
+def test_broken_scenario_listed_with_error(tmp_path, monkeypatch):
+    (tmp_path / "bad.yaml").write_text(
+        "name: 坏配置\nkey: bad\nintents:\n  - {name: A, definition: d, example: e}\n"
+        "  - {name: A, definition: d, example: e}\n  - {name: B, definition: d, example: e}\n"
+        "confusable_pairs:\n  - {pair: [A, C], boundary: b}\n", encoding="utf-8")
+    monkeypatch.setattr(scenario, "SCENARIO_DIR", tmp_path)
+    opts = scenario.list_scenarios()
+    assert list(opts) == ["bad.yaml（配置有误）"]
+    with pytest.raises(scenario.ScenarioError, match="重名") as e:
+        scenario.load(opts["bad.yaml（配置有误）"])
+    assert "不存在的意图「C」" in str(e.value)

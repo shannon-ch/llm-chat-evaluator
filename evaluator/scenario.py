@@ -149,11 +149,15 @@ def load(path: str | Path) -> Scenario:
 
 
 def list_scenarios() -> dict[str, Path]:
-    """{场景名: 文件路径}，用于侧边栏下拉框。只列出能加载成功的。"""
+    """{场景名: 文件路径}，用于侧边栏下拉框。
+
+    配置有误的场景也列出来（显示为"文件名（配置有误）"），选中后页面展示具体错误，
+    而不是悄悄消失、让用户不知道哪里错了。
+    """
     out: dict[str, Path] = {}
     for p in sorted(SCENARIO_DIR.glob("*.yaml")):
         try:
             out[load(p).name] = p
         except ScenarioError:
-            continue
+            out[f"{p.name}（配置有误）"] = p
     return out

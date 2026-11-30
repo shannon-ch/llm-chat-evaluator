@@ -1,5 +1,6 @@
 streamlit>=1.46
 pandas>=2.2
+altair>=5.0
 pyyaml>=6.0
 openai>=1.50
 python-dotenv>=1.0
