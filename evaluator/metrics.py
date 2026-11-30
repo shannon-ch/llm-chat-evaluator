@@ -5,7 +5,7 @@ from collections import Counter
 
 import pandas as pd
 
-from .rules import ATTRIBUTIONS, BADCASE_TYPES
+from .rules import BADCASE_TYPES, PROBLEM_ATTRIBUTIONS
 
 TYPE_COL = {"意图识别错误": "hit_intent_error", "低置信度": "hit_low_conf", "回复不当": "hit_bad_reply"}
 
@@ -45,7 +45,7 @@ def compute(df: pd.DataFrame) -> dict:
         "by_type": {t: int(ev[c].sum()) for t, c in TYPE_COL.items()},
         "negative": int(ev["risk_negative"].sum()),
         "high_priority": int(ev["high_priority"].sum()),
-        "attribution": {a: int((bad["attribution"] == a).sum()) for a in ATTRIBUTIONS},
+        "attribution": {a: int((bad["final_attribution"] == a).sum()) for a in PROBLEM_ATTRIBUTIONS},
     }
 
     wrong = ev[ev["bot_intent"] != ev["ref_intent"]]
@@ -78,6 +78,24 @@ def compute(df: pd.DataFrame) -> dict:
             "precision": _ratio(tp, int(flagged.sum())),
             "missed": ev.loc[planted & ~flagged, "id"].tolist(),
             "false_positives": ev.loc[~planted & flagged, "id"].tolist(),
+        }
+        # 归因：检出的植入条目里，最终归因与预期一致的比例
+        hit = ev[planted & flagged & (ev["planted_attribution"] != "")]
+        attr_ok = hit["final_attribution"] == hit["planted_attribution"]
+        m["self_check"]["attribution"] = {
+            "n": len(hit), "match": int(attr_ok.sum()), "rate": _ratio(int(attr_ok.sum()), len(hit)),
+            "mismatches": hit.loc[~attr_ok, "id"].tolist(),
+        }
+        # 风险提示：负面情绪与标注对照；"负面但处理得当"的正常对话不应算 badcase
+        labeled = ev["planted_risk"] == "负面情绪"
+        risk = ev["risk_negative"]
+        m["self_check"]["risk"] = {
+            "labeled": int(labeled.sum()), "flagged": int(risk.sum()), "hit": int((labeled & risk).sum()),
+            "missed": ev.loc[labeled & ~risk, "id"].tolist(), "extra": ev.loc[~labeled & risk, "id"].tolist(),
+        }
+        calm_ok = ev[~planted & labeled]
+        m["self_check"]["negative_normal"] = {
+            "n": len(calm_ok), "badcase": calm_ok.loc[calm_ok["is_badcase"], "id"].tolist(),
         }
     else:
         m["self_check"] = None

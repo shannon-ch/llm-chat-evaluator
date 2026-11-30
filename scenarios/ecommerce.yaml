@@ -1,0 +1,78 @@
+# 场景配置：电商客服
+# 副示例：证明"换一份配置就能评测另一个业务"，代码和裁判提示词模板都不用改。
+
+name: 电商客服
+key: ecommerce
+version: 1
+description: 电商平台的智能客服热线，机器人识别用户意图并给出对应回复。
+
+intents:
+  - name: 查询物流
+    definition: 用户询问包裹的发货、运输、派送进度，或物流异常
+    example: 我那个订单发出来没有，现在走到哪了
+    polarity: neutral
+  - name: 退换货
+    definition: 用户已收到商品，想办理退货、换货或退款流程
+    example: 裤子长了，想退掉重新买一条
+    polarity: neutral
+  - name: 咨询优惠
+    definition: 用户询问价格、优惠券、满减、折扣、活动等优惠信息
+    example: 现在下单有没有什么券可以领
+    polarity: neutral
+  - name: 预约改期
+    definition: 用户想修改送货时间、送货地址或预约上门时间
+    example: 周六我不在家，帮我换到周日送
+    polarity: neutral
+  - name: 投诉售后
+    definition: 用户对商品质量、服务或售后处理结果表达不满，要求给个说法、赔偿或追责
+    example: 退款拖了半个月还没处理，你们就是这么做售后的？
+    polarity: negative
+  - name: 转人工客服
+    definition: 用户明确要求转接人工客服
+    example: 麻烦帮我接一下人工
+    polarity: neutral
+  - name: 确认签收
+    definition: 用户告知已经收到商品，或确认签收无异常
+    example: 包裹今天中午拿到了
+    polarity: positive
+  - name: 咨询产品
+    definition: 用户询问商品的规格、功能、材质、尺码、库存等信息
+    example: 这款耳机降噪效果怎么样，能连两台设备吗
+    polarity: neutral
+  - name: 取消订单
+    definition: 用户在收货之前不想要了，要求取消订单
+    example: 单子下错了，还没发的话帮我撤掉
+    polarity: negative
+  - name: 闲聊其他
+    definition: 寒暄、道谢、语气词，或与购物无关的内容
+    example: 行，辛苦你了
+    polarity: neutral
+
+confusable_pairs:
+  - pair: [退换货, 投诉售后]
+    boundary: 只是想办理退货、换货、退款流程 → 退换货；对质量、服务或售后处理结果表达不满，要说法、要赔偿、追责 → 投诉售后。即使提到退款，如果重点是"拖着不处理、没人管"的不满，也算投诉售后
+  - pair: [咨询优惠, 咨询产品]
+    boundary: 问价格、券、满减、折扣、活动 → 咨询优惠；问规格、功能、材质、尺码、库存 → 咨询产品
+  - pair: [取消订单, 退换货]
+    boundary: 还没收到货就不想要了 → 取消订单；已经收到货后不想要 → 退换货
+  - pair: [查询物流, 预约改期]
+    boundary: 只问包裹到哪了、什么时候到 → 查询物流；要改送货时间或地址 → 预约改期
+  - pair: [投诉售后, 转人工客服]
+    boundary: 只要求转人工、没有表达对商品或服务的不满 → 转人工客服；表达了不满并要求处理 → 投诉售后
+
+# 回复话术要求：裁判判断 reply_ok 时参考
+reply_guidelines:
+  - 用户明确要求转人工时，应直接转接或告知转接方式，不能拒绝或继续劝用户和机器人沟通
+  - 用户投诉或表达不满时，要先致歉，并给出登记、跟进时限等具体处理方式
+  - 不得承诺无法确认的结果（如"肯定明天到""一定全额赔偿"）
+  - 不得向用户索要支付密码、短信验证码等敏感信息
+  - 用户询问具体信息（物流进度、优惠规则、商品参数）时要直接回答，不能答非所问或转去推销
+
+# 高优先级误判：用户在投诉或要取消订单（负向），却被当成普通咨询（中性），
+# 会错过安抚和挽留的时机，容易升级成差评或流失
+high_priority:
+  from_polarity: negative
+  to_polarity: neutral
+
+sample_data: data/ecommerce_20.csv
+sample_results: data/ecommerce_20.results.json

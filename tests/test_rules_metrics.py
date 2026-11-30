@@ -173,3 +173,42 @@ def test_kappa_hand_computed():
     # 一致率 0.5；期望一致率 (2*2+2*2)/16 = 0.5 → kappa 0
     assert metrics.cohen_kappa(list("AABB"), list("ABAB")) == pytest.approx(0)
     assert metrics.cohen_kappa(list("AB"), list("AB")) == pytest.approx(1)
+
+
+# ---------- 第 3 晚：归因补充 + 自检细项 ----------
+
+def test_low_conf_attribution_filled_by_rule():
+    judge = perfect_judge(LOGS)
+    low_ids = LOGS.loc[LOGS["planted_type"] == "低置信度", "id"].tolist()
+    for i in low_ids:  # 真实裁判看不到置信度，会说"无问题"
+        judge[i]["attribution"] = "无问题"
+    df = rules.apply_rules(LOGS, judge, SC, threshold=0.6)
+    low = df[df["id"].isin(low_ids)]
+    assert (low["final_attribution"] == "NLP理解").all() and low["attribution_by_rule"].all()
+    normal = df[~df["is_badcase"]]
+    assert (normal["final_attribution"] == "").all()
+
+    m = metrics.compute(df)
+    # ASR 2 + NLP 3 + 低置信度 5 → NLP 8；回复不当 5
+    assert m["attribution"] == {"ASR转写": 2, "NLP理解": 8, "话术回复": 5}
+    sc = m["self_check"]
+    assert sc["attribution"] == {"n": 15, "match": 15, "rate": 1.0, "mismatches": []}
+    assert sc["risk"]["labeled"] == 8 and sc["risk"]["hit"] == 8 and sc["risk"]["extra"] == []
+    assert sc["negative_normal"] == {"n": 4, "badcase": []}
+
+
+# ---------- 电商场景：换配置即可复用 ----------
+
+def test_ecommerce_scenario_and_sample():
+    ec = scenario.load(ROOT / "scenarios/ecommerce.yaml")
+    logs, warns = data_io.load_logs(ROOT / "data/ecommerce_20.csv", ec)
+    assert warns == [] and len(ec.intent_names) == 10
+    assert set(logs["true_intent"]) == set(ec.intent_names)
+    assert logs["planted_type"].value_counts().to_dict() == {"": 14, "意图识别错误": 2, "低置信度": 2, "回复不当": 2}
+    # 高优先级方向与催收相反：负向（投诉/取消）被当成中性的普通咨询
+    assert ec.is_high_priority("退换货", "投诉售后")
+    assert not ec.is_high_priority("拒绝还款", "承诺还款")
+
+    m = metrics.compute(rules.apply_rules(logs, perfect_judge(logs), ec, threshold=0.6))
+    assert m["badcase"] == 6 and m["high_priority"] == 1 and m["negative"] == 4
+    assert m["self_check"]["recall"] == 1 and m["self_check"]["precision"] == 1

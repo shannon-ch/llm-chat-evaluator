@@ -1,6 +1,6 @@
 """llm-chat-evaluator · Streamlit 入口。
 
-第 2 晚：接入大模型裁判（实时评测 + 演示模式）。完整报告区在第 3 晚接入。
+数据预览 → 大模型裁判（实时评测 / 演示结果）→ 报告区（总览、分布、明细、校准、自检）→ Markdown 导出。
 运行：streamlit run app.py
 """
 from __future__ import annotations
@@ -11,7 +11,10 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 
-from evaluator import data_io, judge, metrics, rules, scenario
+import altair as alt
+import pandas as pd
+
+from evaluator import data_io, judge, metrics, report, rules, scenario
 
 load_dotenv()
 st.set_page_config(page_title="llm-chat-evaluator 对话评测工具", page_icon="🔎", layout="wide")
@@ -139,31 +142,155 @@ if not judged:
     st.info("填写 DeepSeek API Key 后点击「运行评测」，调用大模型裁判。")
     st.stop()
 
-# ---------------- 区 2 评测结果（初版，第 3 晚扩展为完整报告） ----------------
+# ---------------- 打标与指标：调阈值、切换隐藏标注只重算这里，不调 API ----------------
 df = rules.apply_rules(logs, judged["results"], sc, threshold, use_true_intent=not hide_truth)
 m = metrics.compute(df)
+# 自检以巡检模式为准（PRD 第 8 节），与当前是否隐藏标注无关
+patrol = metrics.compute(rules.apply_rules(logs, judged["results"], sc, threshold, use_true_intent=False))
+pct = report.pct
+
+theme = getattr(getattr(st.context, "theme", None), "type", None) or "light"
+BAR = "#3987e5" if theme == "dark" else "#2a78d6"     # 单系列：分类色板第 1 位
+INK = "#c3c2b7" if theme == "dark" else "#52514e"     # 数值标签用文字色，不用系列色
 
 
-def pct(x):
-    return "—" if x is None else f"{x:.0%}"
+def bar_chart(counts: dict[str, int], label: str) -> None:
+    """单系列横向条形图：一种颜色、末端直接标数值、悬停提示，不需要图例。"""
+    data = pd.DataFrame({label: list(counts), "条数": list(counts.values())})
+    if data["条数"].sum() == 0:
+        st.caption("无")
+        return
+    base = alt.Chart(data).encode(
+        y=alt.Y(f"{label}:N", sort=None, title=None, axis=alt.Axis(labelLimit=220, ticks=False, domain=False)),
+        x=alt.X("条数:Q", title=None, axis=alt.Axis(tickMinStep=1, format="d", gridOpacity=0.35, domain=False)),
+        tooltip=[alt.Tooltip(f"{label}:N"), alt.Tooltip("条数:Q")],
+    )
+    bars = base.mark_bar(color=BAR, cornerRadiusEnd=4, size=16)
+    text = base.mark_text(align="left", dx=6, color=INK, fontSize=12).encode(text="条数:Q")
+    st.altair_chart((bars + text).properties(height=32 * len(data) + 16), width="stretch")
 
 
-st.subheader("2 · 评测结果")
-k = st.columns(5)
-k[0].metric("成功评测", f"{m['evaluated']} / {m['total']}")
-k[1].metric(f"机器人意图准确率（参考：{'、'.join(m['ref_sources'])}）", pct(m["accuracy"]))
-k[2].metric("Badcase", f"{m['badcase']} 条", pct(m["badcase_rate"]), delta_color="off")
-k[3].metric("负面情绪（风险提示）", f"{m['negative']} 条")
-if m["judge"]:
-    k[4].metric("裁判一致率", pct(m["judge"]["agreement"]))
-if m["self_check"]:
-    s = m["self_check"]
-    st.caption(f"自检：植入 badcase 检出率 {pct(s['recall'])}（{s['detected']}/{s['planted']}），"
-               f"精确率 {pct(s['precision'])}（{s['detected']}/{s['flagged']}）")
+# ---------------- 区 2 总览 ----------------
+st.subheader("2 · 总览")
+ref = "、".join(m["ref_sources"])
+r1 = st.columns(3)
+r1[0].metric("对话总数", m["total"])
+r1[1].metric(f"机器人意图准确率（参考：{ref}）", pct(m["accuracy"]))
+r1[2].metric(f"Badcase（占 {pct(m['badcase_rate'])}）", f"{m['badcase']} 条")
+r2 = st.columns(3)
+r2[0].metric("高优先级 badcase", f"{m['high_priority']} 条",
+             help="正向意图（如承诺还款）被误判为负向意图，会直接造成损失，明细中置顶")
+r2[1].metric("负面情绪（风险提示）", f"{m['negative']} 条",
+             help="用户有针对来电方的不满，建议运营跟进；不计入 badcase 率")
+r2[2].metric("评测失败", f"{m['failed']} 条", help="未计入任何指标的分母；再次点击「运行评测」会重试")
+if hide_truth:
+    st.caption("当前为巡检模式：参考意图来自裁判，人工标注只用于下方的裁判校准和自检。")
 
-show = df[["id", "user_utterance", "bot_intent", "ref_intent", "bot_confidence", "badcase_types",
-           "attribution", "emotion", "reason", "eval_status"]].rename(columns={
-    "user_utterance": "用户话术", "bot_intent": "机器人意图", "ref_intent": "参考意图", "bot_confidence": "置信度",
-    "badcase_types": "badcase 类型", "attribution": "归因", "emotion": "情绪", "reason": "裁判依据",
-    "eval_status": "状态"})
-st.dataframe(show, hide_index=True, width="stretch")
+# ---------------- 区 3 分布 ----------------
+st.subheader("3 · 分布")
+d1, d2, d3 = st.columns(3)
+with d1:
+    st.markdown("**Badcase 类型**")
+    st.caption("可多命中，合计可能大于 badcase 数")
+    bar_chart(m["by_type"], "类型")
+with d2:
+    st.markdown("**归因维度**")
+    st.caption("三步排查法：ASR 转写 → NLP 理解 → 话术回复")
+    bar_chart(m["attribution"], "归因")
+with d3:
+    st.markdown("**意图混淆 Top 5**")
+    st.caption("参考意图 → 机器人意图")
+    bar_chart(dict(m["confusion_top"]), "混淆")
+
+# ---------------- 区 4 明细 ----------------
+st.subheader("4 · 明细")
+f1, f2, f3 = st.columns([2, 2, 3])
+types = f1.multiselect("Badcase 类型", rules.BADCASE_TYPES, placeholder="全部")
+attrs = f2.multiselect("归因", rules.PROBLEM_ATTRIBUTIONS, placeholder="全部")
+with f3:
+    st.write("")
+    o1, o2, o3 = st.columns(3)
+    only_bad = o1.checkbox("只看 badcase", value=True)
+    only_hp = o2.checkbox("只看高优先级")
+    only_neg = o3.checkbox("只看负面情绪")
+
+view = report.sort_for_review(df)
+if only_bad:
+    view = view[view["is_badcase"]]
+if only_hp:
+    view = view[view["high_priority"]]
+if only_neg:
+    view = view[view["risk_negative"]]
+if types:
+    cols = [metrics.TYPE_COL[t] for t in types]
+    view = view[view[cols].any(axis=1)]
+if attrs:
+    view = view[view["final_attribution"].isin(attrs)]
+
+table = pd.DataFrame({
+    "id": view["id"],
+    "优先级": view["high_priority"].map({True: "▲ 高", False: ""}),
+    "用户话术": view["user_utterance"],
+    "机器人意图": view["bot_intent"],
+    "参考意图": view["ref_intent"],
+    "置信度": view["bot_confidence"],
+    "badcase 类型": view["badcase_types"],
+    "归因": view["final_attribution"] + view["attribution_by_rule"].map({True: "（规则补充）", False: ""}),
+    "情绪": view["emotion"],
+    "裁判依据": view["reason"],
+    "机器人回复": view["bot_reply"],
+    "状态": view["eval_status"].map({"ok": "", "failed": "评测失败"}),
+})
+is_bad = view["is_badcase"].tolist()
+
+
+def highlight(row):
+    # 半透明底色，浅色和深色主题下都能看清文字
+    return ["background-color: rgba(235, 104, 52, 0.14)" if is_bad[row.name] else ""] * len(row)
+
+
+st.caption(f"共 {len(table)} 条 · 高优先级置顶 · badcase 行高亮")
+st.dataframe(table.reset_index(drop=True).style.apply(highlight, axis=1), hide_index=True, width="stretch",
+             column_config={"置信度": st.column_config.NumberColumn(format="%.2f")})
+
+# ---------------- 区 5 裁判校准 & 自检 ----------------
+j, s = m["judge"], patrol["self_check"]
+if j or s:
+    st.subheader("5 · 裁判校准 & 自检")
+if j:
+    st.markdown("**裁判校准**：先用人工标注检验裁判，裁判可信了才信它的结论")
+    c = st.columns(3)
+    c[0].metric("裁判一致率", pct(j["agreement"]), help="裁判意图与人工标注一致的比例，目标 ≥ 85%")
+    c[1].metric("Cohen's Kappa", "—" if j["kappa"] is None else f"{j['kappa']:.2f}", help="扣除偶然一致后的一致程度")
+    c[2].metric("不一致", f"{len(j['disagreements'])} 条")
+    if j["agreement"] < report.AGREEMENT_TARGET:
+        st.warning(f"裁判一致率低于 {report.AGREEMENT_TARGET:.0%}，裁判结论仅供参考。")
+    if j["disagreements"]:
+        dis = df[df["id"].isin(j["disagreements"])]
+        st.dataframe(dis[["id", "user_utterance", "true_intent", "judge_intent", "reason"]].rename(columns={
+            "user_utterance": "用户话术", "true_intent": "人工标注", "judge_intent": "裁判意图", "reason": "裁判依据"}),
+            hide_index=True, width="stretch")
+if s:
+    a, rk, nn = s["attribution"], s["risk"], s["negative_normal"]
+    st.markdown("**自检**（示例数据带植入标记；按巡检模式计算，即隐藏人工标注、只用裁判意图作参考）")
+    c = st.columns(4)
+    c[0].metric(f"检出率（{s['detected']}/{s['planted']}）", pct(s["recall"]))
+    c[1].metric(f"精确率（{s['detected']}/{s['flagged']}）", pct(s["precision"]))
+    c[2].metric(f"归因与预期一致（{a['match']}/{a['n']}）", pct(a["rate"]))
+    c[3].metric("负面情绪识别" + (f"（多标 {len(rk['extra'])}）" if rk["extra"] else ""), f"{rk['hit']}/{rk['labeled']}")
+    by_id = df.set_index("id")["user_utterance"]
+    for title, ids in [("漏检", s["missed"]), ("误报", s["false_positives"]), ("归因不一致", a["mismatches"])]:
+        if ids:
+            st.markdown(f"- {title}：" + "；".join(f"{i}「{by_id[i]}」" for i in ids))
+    ok_txt = "均未" if not nn["badcase"] else f"有 {len(nn['badcase'])} 条"
+    st.caption(f"{nn['n']} 条「用户负面但机器人处理得当」的正常对话{ok_txt}被标为 badcase。")
+
+# ---------------- 区 6 导出 ----------------
+st.subheader("6 · 导出")
+md = report.build_markdown(sc, df, m, patrol, mode=judged["mode"], meta=judged["meta"],
+                           threshold=threshold, hide_truth=hide_truth)
+st.download_button("下载 Markdown 报告", md.encode("utf-8"), file_name=report.filename(sc),
+                   mime="text/markdown", type="primary")
+st.caption("报告按当前的阈值和模式生成：总览、分布、裁判校准、自检、badcase 明细、风险提示。")
+with st.expander("预览报告"):
+    st.markdown(md)

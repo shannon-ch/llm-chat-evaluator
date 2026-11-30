@@ -15,6 +15,7 @@ BAD_REPLY = "回复不当"
 BADCASE_TYPES = [INTENT_ERROR, LOW_CONF, BAD_REPLY]
 NEGATIVE = "负面情绪"
 ATTRIBUTIONS = ["ASR转写", "NLP理解", "话术回复", "无问题"]
+PROBLEM_ATTRIBUTIONS = ATTRIBUTIONS[:3]  # badcase 的最终归因只会是这三类
 
 # 裁判结果中每条对话的字段
 JUDGE_FIELDS = ["judge_intent", "reply_ok", "emotion", "attribution", "reason"]
@@ -59,4 +60,25 @@ def apply_rules(
     df["high_priority"] = ok & df.apply(
         lambda r: scenario.is_high_priority(r["bot_intent"], r["ref_intent"]), axis=1
     )
+
+    final = df.apply(_final_attribution, axis=1)
+    df["final_attribution"] = final.map(lambda x: x[0])
+    df["attribution_by_rule"] = final.map(lambda x: x[1])
     return df
+
+
+def _final_attribution(r) -> tuple[str, bool]:
+    """badcase 的最终归因：(归因, 是否由规则补充)。
+
+    默认用裁判的归因。裁判说"无问题"、规则却判了 badcase 时，由规则补充：
+    - 只命中低置信度：裁判看不到置信度，没法归因 → NLP理解（NLU 对这句话没把握）
+    - 意图错误（校准模式下裁判意图与人工标注不一致时会出现）→ NLP理解
+    - 回复不当 → 话术回复
+    """
+    if not r["is_badcase"]:
+        return "", False
+    if r["attribution"] in ("ASR转写", "NLP理解", "话术回复"):
+        return r["attribution"], False
+    if r["hit_intent_error"] or r["hit_low_conf"]:
+        return "NLP理解", True
+    return "话术回复", True

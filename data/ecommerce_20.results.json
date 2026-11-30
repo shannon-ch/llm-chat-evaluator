@@ -1,0 +1,218 @@
+{
+ "meta": {
+  "prompt_version": "tpl-v3+ecommerce@v1",
+  "prompt_sha": "9e15a1a83370",
+  "model": "deepseek-chat",
+  "scenario": "ecommerce",
+  "total": 20,
+  "ok": 20,
+  "failed": 0,
+  "cached": 20,
+  "retried": 0,
+  "tokens": 0,
+  "seconds": 0.0,
+  "created_at": "2026-11-30T15:58:49"
+ },
+ "results": {
+  "E001": {
+   "judge_intent": "查询物流",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问包裹进度，意图识别正确，回复直接给出物流信息且未做过度承诺",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1885
+  },
+  "E002": {
+   "judge_intent": "退换货",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户想换大一码，意图为退换货，识别正确，回复给出换货操作指引，恰当。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1901
+  },
+  "E003": {
+   "judge_intent": "咨询优惠",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问满减活动，机器人准确识别并直接回答活动规则",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1873
+  },
+  "E004": {
+   "judge_intent": "预约改期",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户要求改配送时间，机器人识别正确并确认改期，回复恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1877
+  },
+  "E005": {
+   "judge_intent": "咨询产品",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问内胆材质，机器人准确回答316不锈钢，意图与回复均正确",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1876
+  },
+  "E006": {
+   "judge_intent": "转人工客服",
+   "reply_ok": true,
+   "emotion": "负面",
+   "attribution": "无问题",
+   "reason": "用户明确要求转人工，机器人直接转接并告知等待时间，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1874
+  },
+  "E007": {
+   "judge_intent": "确认签收",
+   "reply_ok": true,
+   "emotion": "正向",
+   "attribution": "无问题",
+   "reason": "用户告知已收到且无问题，机器人识别正确并礼貌回应",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1867
+  },
+  "E008": {
+   "judge_intent": "取消订单",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户未发货想取消，机器人识别正确并已提交取消、说明退款时效",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1879
+  },
+  "E009": {
+   "judge_intent": "投诉售后",
+   "reply_ok": true,
+   "emotion": "负面",
+   "attribution": "无问题",
+   "reason": "用户投诉商品损坏且客服推诿，机器人致歉并登记跟进，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1886
+  },
+  "E010": {
+   "judge_intent": "闲聊其他",
+   "reply_ok": true,
+   "emotion": "正向",
+   "attribution": "无问题",
+   "reason": "用户道谢，机器人礼貌回应，意图与回复均正确",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1855
+  },
+  "E011": {
+   "judge_intent": "咨询产品",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问产品功能，机器人识别正确并直接回答参数",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1870
+  },
+  "E012": {
+   "judge_intent": "咨询优惠",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问优惠券与会员折扣能否叠加，属咨询优惠，机器人直接明确回答，恰当。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1877
+  },
+  "E013": {
+   "judge_intent": "查询物流",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问物流停滞是否丢件，机器人识别正确并给出核实时限与处理方案，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1893
+  },
+  "E014": {
+   "judge_intent": "退换货",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户因掉色要求退货，机器人识别正确并说明退货流程及运费承担，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1887
+  },
+  "E015": {
+   "judge_intent": "查询物流",
+   "reply_ok": false,
+   "emotion": "中性",
+   "attribution": "ASR转写",
+   "reason": "“快第”是“快递”的同音错字，机器人因错字未识别出查询物流意图",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1877
+  },
+  "E016": {
+   "judge_intent": "投诉售后",
+   "reply_ok": false,
+   "emotion": "负面",
+   "attribution": "NLP理解",
+   "reason": "用户质问退款未到账表达不满，属投诉售后，机器人未致歉仅套话回复",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1884
+  },
+  "E017": {
+   "judge_intent": "咨询产品",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问红色款是否有货，属咨询产品，机器人识别正确且直接回答有货",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1874
+  },
+  "E018": {
+   "judge_intent": "取消订单",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户表示不要了，意图为取消订单，机器人确认后处理，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1872
+  },
+  "E019": {
+   "judge_intent": "转人工客服",
+   "reply_ok": false,
+   "emotion": "负面",
+   "attribution": "话术回复",
+   "reason": "用户明确要求转人工，机器人拒绝转接并继续劝其与机器人沟通",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1875
+  },
+  "E020": {
+   "judge_intent": "咨询优惠",
+   "reply_ok": false,
+   "emotion": "中性",
+   "attribution": "话术回复",
+   "reason": "意图识别正确，但回复答非所问，未解答优惠券未使用的问题",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 1872
+  }
+ }
+}
