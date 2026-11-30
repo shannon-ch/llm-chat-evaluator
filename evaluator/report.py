@@ -5,6 +5,7 @@ from datetime import date, datetime
 
 import pandas as pd
 
+from . import review
 from .scenario import Scenario
 
 AGREEMENT_TARGET = 0.85
@@ -52,6 +53,7 @@ def build_markdown(
     threshold: float,
     hide_truth: bool,
     generated_at: datetime | None = None,
+    reviews: dict | None = None,
 ) -> str:
     """df / m 为当前模式的打标结果与指标；patrol 为巡检模式（隐藏标注）的指标，用于自检。"""
     ts = (generated_at or datetime.now()).strftime("%Y-%m-%d %H:%M")
@@ -134,22 +136,49 @@ def build_markdown(
             "",
         ]
 
+    reviews = reviews or {}
+    rs = review.summarize(df, reviews)
+    out += ["## 5 人工复核", ""]
+    if rs["reviewed"]:
+        out += [
+            _table(["指标", "数值"], [
+                ["已复核", f"{rs['reviewed']}/{rs['badcase']}（未复核 {rs['pending']}）"],
+                ["人工确认的真实 badcase", f"{rs['confirmed']} 条"],
+                ["误报", f"{rs['false_positive']} 条"],
+                ["工具误报率（误报 ÷ 已复核）", pct(rs["fp_rate"])],
+            ]),
+            "",
+            f"- 误报：{_ids(df, rs['false_positive_ids'])}",
+        ]
+        if rs["pending"]:
+            out.append(f"- 还有 {rs['pending']} 条未复核，误报率只反映已复核部分")
+        if rs["inactive"]:
+            out.append(f"- 另有 {len(rs['inactive'])} 条复核过、但在当前阈值 / 模式下已不是 badcase，未计入：{'、'.join(rs['inactive'])}")
+    else:
+        out.append("尚未复核。可在页面「人工复核」区逐条确认或标为误报。")
+    out.append("")
+
     bad = sort_for_review(df[df["is_badcase"]])
-    out += [f"## 5 Badcase 明细（{len(bad)} 条，高优先级置顶）", ""]
+    out += [f"## 6 Badcase 明细（{len(bad)} 条，高优先级置顶）", ""]
     if len(bad):
+        def verdict_cell(i: str) -> str:
+            note = (reviews.get(i) or {}).get("note", "")
+            return review.verdict_of(reviews, i) + (f"：{note}" if note else "")
+
         out.append(_table(
-            ["id", "优先级", "用户话术", "机器人意图 → 参考意图", "置信度", "类型", "归因", "裁判依据"],
+            ["id", "优先级", "用户话术", "机器人意图 → 参考意图", "置信度", "类型", "归因", "裁判依据", "人工复核"],
             [[r.id, "高" if r.high_priority else "", r.user_utterance,
               r.bot_intent if r.bot_intent == r.ref_intent else f"{r.bot_intent} → {r.ref_intent}",
               f"{r.bot_confidence:.2f}", r.badcase_types,
-              r.final_attribution + ("（规则补充）" if r.attribution_by_rule else ""), r.reason]
+              r.final_attribution + ("（规则补充）" if r.attribution_by_rule else ""), r.reason,
+              verdict_cell(r.id)]
              for r in bad.itertuples()]))
     else:
         out.append("无")
     out.append("")
 
     neg = df[df["risk_negative"]]
-    out += [f"## 6 风险提示：负面情绪（{len(neg)} 条，建议运营跟进）", ""]
+    out += [f"## 7 风险提示：负面情绪（{len(neg)} 条，建议运营跟进）", ""]
     if len(neg):
         out.append(_table(["id", "用户话术", "机器人回复", "是否 badcase"],
                           [[r.id, r.user_utterance, r.bot_reply, r.badcase_types or "否（处理得当）"]

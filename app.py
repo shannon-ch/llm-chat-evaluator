@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import hashlib
+from datetime import date
 import os
 
 import streamlit as st
@@ -14,7 +15,7 @@ from dotenv import load_dotenv
 import altair as alt
 import pandas as pd
 
-from evaluator import data_io, judge, metrics, report, rules, scenario
+from evaluator import data_io, judge, metrics, report, review, rules, scenario
 
 load_dotenv()
 st.set_page_config(page_title="llm-chat-evaluator 对话评测工具", page_icon="🔎", layout="wide")
@@ -253,10 +254,86 @@ st.caption(f"共 {len(table)} 条 · 高优先级置顶 · badcase 行高亮")
 st.dataframe(table.reset_index(drop=True).style.apply(highlight, axis=1), hide_index=True, width="stretch",
              column_config={"置信度": st.column_config.NumberColumn(format="%.2f")})
 
-# ---------------- 区 5 裁判校准 & 自检 ----------------
+# ---------------- 区 5 人工复核（F7） ----------------
+st.subheader("5 · 人工复核")
+review_key = f"review::{sc.key}::{sig}"
+reviews: dict = st.session_state.setdefault(review_key, {})
+ver_key = review_key + "::ver"
+st.session_state.setdefault(ver_key, 0)
+if msg := st.session_state.pop(review_key + "::msg", None):
+    st.success(msg)
+
+bad_view = report.sort_for_review(df[df["is_badcase"]])
+if bad_view.empty:
+    st.caption("当前没有 badcase 需要复核。")
+else:
+    st.caption("逐条确认工具标出的 badcase 是否真的有问题，统计人工确认后的真实 badcase 数和工具误报率。"
+               "复核记录只保存在当前会话中，刷新页面会丢失，请用下方的「保存 / 恢复」下载备份。")
+    ids = bad_view["id"].tolist()
+    base = pd.DataFrame({
+        "id": ids,
+        "优先级": bad_view["high_priority"].map({True: "▲ 高", False: ""}).tolist(),
+        "用户话术": bad_view["user_utterance"].tolist(),
+        "机器人意图 → 参考意图": [b if b == r else f"{b} → {r}"
+                            for b, r in zip(bad_view["bot_intent"], bad_view["ref_intent"])],
+        "类型": bad_view["badcase_types"].tolist(),
+        "归因": bad_view["final_attribution"].tolist(),
+        "裁判依据": bad_view["reason"].tolist(),
+        "复核结论": [review.verdict_of(reviews, i) for i in ids],
+        "复核备注": [(reviews.get(i) or {}).get("note", "") for i in ids],
+    })
+    # badcase 集合或恢复的记录变了，就换一个 key，避免编辑器沿用旧的行级修改
+    editor_key = "editor::{}::{}::{}".format(
+        review_key, st.session_state[ver_key], hashlib.md5(",".join(ids).encode()).hexdigest()[:8])
+    edited = st.data_editor(
+        base, key=editor_key, hide_index=True, width="stretch",
+        # 可编辑的两列放在前面，不被长文本挤出屏幕
+        column_order=["id", "优先级", "复核结论", "复核备注", "用户话术", "机器人意图 → 参考意图", "类型", "归因", "裁判依据"],
+        disabled=[c for c in base.columns if c not in ("复核结论", "复核备注")],
+        column_config={
+            "复核结论": st.column_config.SelectboxColumn(options=review.VERDICTS, required=True, width="small"),
+            "复核备注": st.column_config.TextColumn(width="medium", help="例如误报原因"),
+        },
+    )
+    for i, v, note in edited[["id", "复核结论", "复核备注"]].itertuples(index=False):
+        note = (note or "").strip()
+        if v == review.PENDING and not note:
+            reviews.pop(i, None)
+        else:
+            reviews[i] = {"verdict": v, "note": note}
+
+    rs = review.summarize(df, reviews)
+    c = st.columns(4)
+    c[0].metric(f"已复核（共 {rs['badcase']} 条）", f"{rs['reviewed']} 条")
+    c[1].metric("人工确认的真实 badcase", f"{rs['confirmed']} 条")
+    c[2].metric("误报", f"{rs['false_positive']} 条")
+    c[3].metric("工具误报率", pct(rs["fp_rate"]), help="误报 ÷ 已复核；未复核的条目不进分母")
+    if rs["inactive"]:
+        st.caption(f"另有 {len(rs['inactive'])} 条复核过、但在当前阈值 / 模式下已不是 badcase，未计入统计："
+                   + "、".join(rs["inactive"]))
+
+with st.expander("保存 / 恢复复核记录"):
+    st.download_button("下载复核记录（CSV）", review.to_csv(reviews),
+                       file_name=f"review_{sc.key}_{date.today().isoformat()}.csv", mime="text/csv",
+                       disabled=not reviews)
+    up = st.file_uploader("上传之前下载的复核记录", type=["csv"], key=f"upload::{review_key}")
+    if up is not None and st.session_state.get(review_key + "::applied") != up.file_id:
+        try:
+            loaded, warns = review.from_csv(up.getvalue(), set(logs["id"]))
+        except review.ReviewError as e:
+            st.error(f"复核记录未恢复：{e}")
+        else:
+            reviews.update(loaded)
+            st.session_state[review_key + "::applied"] = up.file_id
+            st.session_state[ver_key] += 1
+            st.session_state[review_key + "::msg"] = (
+                f"已恢复 {len(loaded)} 条复核记录（同一 id 以上传的为准）" + ("。" + "；".join(warns) if warns else ""))
+            st.rerun()
+
+# ---------------- 区 6 裁判校准 & 自检 ----------------
 j, s = m["judge"], patrol["self_check"]
 if j or s:
-    st.subheader("5 · 裁判校准 & 自检")
+    st.subheader("6 · 裁判校准 & 自检")
 if j:
     st.markdown("**裁判校准**：先用人工标注检验裁判，裁判可信了才信它的结论")
     c = st.columns(3)
@@ -285,12 +362,12 @@ if s:
     ok_txt = "均未" if not nn["badcase"] else f"有 {len(nn['badcase'])} 条"
     st.caption(f"{nn['n']} 条「用户负面但机器人处理得当」的正常对话{ok_txt}被标为 badcase。")
 
-# ---------------- 区 6 导出 ----------------
-st.subheader("6 · 导出")
+# ---------------- 区 7 导出 ----------------
+st.subheader("7 · 导出")
 md = report.build_markdown(sc, df, m, patrol, mode=judged["mode"], meta=judged["meta"],
-                           threshold=threshold, hide_truth=hide_truth)
+                           threshold=threshold, hide_truth=hide_truth, reviews=reviews)
 st.download_button("下载 Markdown 报告", md.encode("utf-8"), file_name=report.filename(sc),
                    mime="text/markdown", type="primary")
-st.caption("报告按当前的阈值和模式生成：总览、分布、裁判校准、自检、badcase 明细、风险提示。")
+st.caption("报告按当前的阈值、模式和复核结果生成：总览、分布、裁判校准、自检、人工复核、badcase 明细、风险提示。")
 with st.expander("预览报告"):
     st.markdown(md)

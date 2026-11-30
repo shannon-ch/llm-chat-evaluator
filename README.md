@@ -28,6 +28,8 @@ flowchart LR
 4. **裁判先校准，再信它的结论**。用人工标注的金标准算裁判一致率和 Cohen's Kappa；检出率 / 精确率在**巡检模式**（隐藏人工标注、只用裁判意图作参考）下计算，因为那才是真实使用场景
 5. **场景可配置**。意图体系、易混淆边界、话术合规要求、高优先级方向都写在 YAML 里，代码和提示词模板不写任何具体意图。内置催收外呼（主）和电商客服（副）两套
 
+**人工复核**：工具标出的 badcase 可以逐条标「确认 / 误报」并写备注，报告统计人工确认后的真实 badcase 数和工具误报率（误报 ÷ 已复核）。不用数据库：复核记录可下载为 CSV，之后上传恢复。
+
 更多截图：[明细（高优先级置顶、badcase 高亮）](docs/images/detail.png) · [裁判校准与自检](docs/images/calibration.png)
 
 ## 结果与提示词迭代
@@ -65,7 +67,7 @@ streamlit run app.py
 - **不填 API Key**：加载预存的评测结果（演示模式），报告、调阈值、切换巡检模式、导出都能用
 - **实时评测**：在侧边栏填 DeepSeek API Key（只保存在当前会话），或复制 `.env.example` 为 `.env` 并填入 `DEEPSEEK_API_KEY`，然后点「运行评测」。结果按条缓存在 `.cache/`，重复运行不重复花钱
 - **命令行调提示词**：`python scripts/run_judge.py --sample10`（10 条）/ `python scripts/run_judge.py`（全量），打印一致率、检出率、精确率和逐条出错原因
-- **运行测试**：`pytest`（24 个，不调 API）
+- **运行测试**：`pytest`（28 个，不调 API）
 
 ## 如何新增一个场景
 
@@ -98,13 +100,14 @@ streamlit run app.py
 ## 项目结构
 
 ```
-app.py                      Streamlit 页面（侧边栏 + 6 个报告区）
+app.py                      Streamlit 页面（侧边栏 + 7 个报告区）
 evaluator/
   scenario.py               场景配置加载与校验
   data_io.py                CSV 读取与校验
   judge.py                  裁判：拼提示词、调 DeepSeek（并发 5、JSON 模式、失败重试、按条缓存）
   rules.py                  badcase / 风险 / 归因规则（纯函数）
   metrics.py                指标：准确率、badcase 率、一致率、Kappa、检出率、精确率（纯函数）
+  review.py                 人工复核：统计确认数与误报率、复核记录 CSV 保存 / 恢复（纯函数）
   report.py                 Markdown 报告导出（纯函数）
 prompts/judge_template_v*.md 裁判提示词模板（通用，场景内容由 YAML 填入）
 scenarios/                  场景配置：debt_collection.yaml、ecommerce.yaml

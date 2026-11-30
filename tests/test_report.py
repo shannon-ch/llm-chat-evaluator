@@ -20,14 +20,14 @@ def build(results=RESULTS, hide_truth=False):
 def test_markdown_sections_and_numbers():
     md = build()
     for h in ["# 对话评测报告 · 贷款催收外呼", "## 1 总览", "## 2 Badcase 分布", "## 3 裁判校准",
-              "## 4 自检（示例数据，巡检模式）", "## 5 Badcase 明细", "## 6 风险提示：负面情绪"]:
+              "## 4 自检（示例数据，巡检模式）", "## 5 人工复核", "## 6 Badcase 明细", "## 7 风险提示：负面情绪"]:
         assert h in md
     assert "2026-11-30 20:00" in md
     assert "| Badcase | 15 条（30%） |" in md
     assert "| NLP理解 | 8 | 53% |" in md          # 3 条意图误判 + 5 条低置信度（规则补充）
     assert "（规则补充）" in md
     # 高优先级置顶
-    detail = md.split("## 5 Badcase 明细")[1]
+    detail = md.split("## 6 Badcase 明细")[1]
     assert detail.index("C025") < detail.index("C001") and detail.index("C048") < detail.index("C001")
 
 
