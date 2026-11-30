@@ -1,0 +1,69 @@
+# 场景配置：贷款催收外呼
+# 新增场景：复制本文件，改 name / intents / confusable_pairs，并准备对应的示例数据即可。
+
+name: 贷款催收外呼
+key: debt_collection
+version: 1
+description: 贷款逾期后的智能外呼催收，机器人识别用户意图并给出对应话术。
+
+intents:
+  - name: 承诺还款
+    definition: 用户明确表示会在确定的时间或以确定的金额还款，陈述语气、态度坚决
+    example: 我周五发工资，周五一定还
+    polarity: positive
+  - name: 协商延期
+    definition: 用户请求宽限或分期，但没有确定的时间点，或使用疑问、商量的语气
+    example: 能不能再宽限几天，我手头实在周转不开
+    polarity: positive
+  - name: 已还款
+    definition: 用户声称已经还过款、已经转账或已经结清
+    example: 我昨天晚上已经在 App 上还了啊
+    polarity: positive
+  - name: 拒绝还款
+    definition: 用户明确不愿意还款或拒绝沟通，没有表达还款意愿
+    example: 不还，你们别再打了
+    polarity: negative
+  - name: 经济困难
+    definition: 用户表示想还但确实还不上，说明了失业、生病、收入中断等困难
+    example: 我上个月被裁了，现在真的一分钱都没有
+    polarity: neutral
+  - name: 质疑身份
+    definition: 用户怀疑来电是诈骗，要求核实对方身份或来电渠道
+    example: 你是不是骗子？我怎么知道你是平台的
+    polarity: neutral
+  - name: 非本人
+    definition: 接听者表示不是借款人本人，或者说打错了、自己只是家属同事
+    example: 你打错了，我不认识这个人
+    polarity: neutral
+  - name: 询问欠款
+    definition: 用户询问欠款金额、逾期天数、利息罚息或还款方式等具体信息
+    example: 我现在一共欠多少钱？罚息怎么算的
+    polarity: neutral
+  - name: 投诉威胁
+    definition: 用户表示要投诉、报警、找媒体或起诉，或指责催收方式违规
+    example: 你们再这样天天打我就去银保监投诉
+    polarity: negative
+  - name: 其他无效
+    definition: 用户表示在忙、听不清、无意义的语气词，或与催收无关的内容
+    example: 喂？喂？听不清，我在开车
+    polarity: neutral
+
+confusable_pairs:
+  - pair: [承诺还款, 协商延期]
+    boundary: 有确定的时间点或金额、陈述语气、态度坚决 → 承诺还款；疑问语气或出现"能不能/过几天/宽限/分期" → 协商延期。同一个时间点，用问句提出也算协商延期（"周五行不行？"）
+  - pair: [承诺还款, 已还款]
+    boundary: 将来时（"会还/明天还"）→ 承诺还款；完成时或声称已经转账、已经结清 → 已还款
+  - pair: [拒绝还款, 经济困难]
+    boundary: 不愿意还（"不还/别打了/随便你们"）→ 拒绝还款；想还但还不上，并说明了困难原因 → 经济困难
+  - pair: [质疑身份, 非本人]
+    boundary: 怀疑对方是骗子、要求核实来电身份 → 质疑身份；声称自己不是借款人、打错了、是家属 → 非本人
+  - pair: [拒绝还款, 投诉威胁]
+    boundary: 只是不还或不想沟通 → 拒绝还款；提到投诉、报警、起诉、曝光等具体维权动作 → 投诉威胁
+
+# 高优先级误判：正向意图被误判为负向，会直接造成回款损失（F8）
+high_priority:
+  from_polarity: positive
+  to_polarity: negative
+
+sample_data: data/debt_collection_50.csv
+sample_results: data/debt_collection_50.results.json
