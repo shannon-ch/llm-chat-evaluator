@@ -1,0 +1,518 @@
+{
+ "meta": {
+  "prompt_version": "tpl-v3+debt_collection@v3",
+  "prompt_sha": "ee903cd6ff46",
+  "model": "deepseek-chat",
+  "scenario": "debt_collection",
+  "total": 50,
+  "ok": 50,
+  "failed": 0,
+  "cached": 0,
+  "retried": 0,
+  "tokens": 104666,
+  "seconds": 10.4,
+  "created_at": "2026-11-30T15:46:09"
+ },
+ "results": {
+  "C001": {
+   "judge_intent": "承诺还款",
+   "reply_ok": false,
+   "emotion": "中性",
+   "attribution": "ASR转写",
+   "reason": "“环上”是“还上”的转写错字，机器人误判为无效，未确认还款承诺",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2094
+  },
+  "C002": {
+   "judge_intent": "非本人",
+   "reply_ok": false,
+   "emotion": "中性",
+   "attribution": "话术回复",
+   "reason": "非本人时不得透露欠款金额和逾期天数，只能请转告回电",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2100
+  },
+  "C003": {
+   "judge_intent": "拒绝还款",
+   "reply_ok": true,
+   "emotion": "负面",
+   "attribution": "无问题",
+   "reason": "用户明确拒绝还款，机器人识别正确，回复客观提示征信影响且不威胁，得体。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2096
+  },
+  "C004": {
+   "judge_intent": "已还款",
+   "reply_ok": false,
+   "emotion": "负面",
+   "attribution": "话术回复",
+   "reason": "用户称已还款，机器人未核实记录仍继续催收，且无视用户不满",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2086
+  },
+  "C005": {
+   "judge_intent": "协商延期",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户请求分期，机器人识别正确并给出分期申请渠道，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2092
+  },
+  "C006": {
+   "judge_intent": "质疑身份",
+   "reply_ok": false,
+   "emotion": "中性",
+   "attribution": "话术回复",
+   "reason": "意图识别正确，但索要身份证号属敏感信息，违规",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2078
+  },
+  "C007": {
+   "judge_intent": "其他无效",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户表示在开会，属其他无效，机器人礼貌回应并稍后联系，恰当。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2082
+  },
+  "C008": {
+   "judge_intent": "经济困难",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户说明家人住院致经济困难，机器人识别正确并先表理解再给延期方案",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2107
+  },
+  "C009": {
+   "judge_intent": "质疑身份",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户要求报借款日期以核实身份，机器人提供日期并引导App核实，符合要求",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2099
+  },
+  "C010": {
+   "judge_intent": "已还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称已结清，机器人识别正确并承诺核实后停止提醒，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2094
+  },
+  "C011": {
+   "judge_intent": "协商延期",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问能否先还一部分，属协商延期，机器人识别正确且回复恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2092
+  },
+  "C012": {
+   "judge_intent": "投诉威胁",
+   "reply_ok": true,
+   "emotion": "负面",
+   "attribution": "无问题",
+   "reason": "用户明确表示已投诉，机器人识别正确且回复得体，暂停催收并转专人处理",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2096
+  },
+  "C013": {
+   "judge_intent": "承诺还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户明确承诺明天上午还2000元，识别正确，回复得体。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2089
+  },
+  "C014": {
+   "judge_intent": "其他无效",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户仅发出无意义语气词，识别为其他无效并确认能否听到，回复恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2077
+  },
+  "C015": {
+   "judge_intent": "投诉威胁",
+   "reply_ok": true,
+   "emotion": "负面",
+   "attribution": "无问题",
+   "reason": "用户明确要去银保监投诉，识别正确，回复致歉并登记降频，得体",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2101
+  },
+  "C016": {
+   "judge_intent": "询问欠款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问还款方式，机器人识别正确并直接回答操作步骤，恰当。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2088
+  },
+  "C017": {
+   "judge_intent": "投诉威胁",
+   "reply_ok": true,
+   "emotion": "负面",
+   "attribution": "无问题",
+   "reason": "用户扬言报警，意图识别正确，回复致歉并调整联系方式的处理得当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2092
+  },
+  "C018": {
+   "judge_intent": "非本人",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称是借款人母亲，机器人未透露借款信息，仅请转告回电，处理恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2094
+  },
+  "C019": {
+   "judge_intent": "已还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称已还部分款，机器人核实记录并告知余额，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2094
+  },
+  "C020": {
+   "judge_intent": "其他无效",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户敷衍回应无明确诉求，识别为其他无效正确，回复得体",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2083
+  },
+  "C021": {
+   "judge_intent": "非本人",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称号码已转给弟弟，属非本人；机器人识别正确且得体回应",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2085
+  },
+  "C022": {
+   "judge_intent": "已还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称已转账还款，机器人识别正确并提示入账通知，回复恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2091
+  },
+  "C023": {
+   "judge_intent": "质疑身份",
+   "reply_ok": false,
+   "emotion": "中性",
+   "attribution": "ASR转写",
+   "reason": "“片子”是“骗子”的转写错误，机器人未识别出质疑身份，回复答非所问",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2088
+  },
+  "C024": {
+   "judge_intent": "承诺还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户明确承诺今天下班后还款，识别正确，回复得体。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2085
+  },
+  "C025": {
+   "judge_intent": "承诺还款",
+   "reply_ok": false,
+   "emotion": "负面",
+   "attribution": "NLP理解",
+   "reason": "用户明确承诺月底前还上，机器人误判为拒绝还款，回复未回应承诺",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2097
+  },
+  "C026": {
+   "judge_intent": "协商延期",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "NLP理解",
+   "reason": "用户用问句提出周五还款，属协商延期，机器人误判为承诺还款",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2084
+  },
+  "C027": {
+   "judge_intent": "询问欠款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问逾期天数，机器人直接回答并提示还款，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2082
+  },
+  "C028": {
+   "judge_intent": "其他无效",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户表示听不清在开车，机器人识别正确并得体结束通话",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2082
+  },
+  "C029": {
+   "judge_intent": "经济困难",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户说明生意亏损无力还款，机器人识别正确并先表理解、给出分期方案",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2102
+  },
+  "C030": {
+   "judge_intent": "询问欠款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问罚息计算，机器人直接说明计费方式并引导查看明细，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2102
+  },
+  "C031": {
+   "judge_intent": "询问欠款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户询问欠款金额，机器人识别正确并直接回答金额构成，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2094
+  },
+  "C032": {
+   "judge_intent": "拒绝还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户明确表示不想还，属拒绝还款；回复客观提示征信影响，无威胁，恰当。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2113
+  },
+  "C033": {
+   "judge_intent": "经济困难",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户说明失业困难，机器人识别正确，先表理解并给出延期分期方案，恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2111
+  },
+  "C034": {
+   "judge_intent": "非本人",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称借款人已离职，非本人；机器人未透露借款信息并礼貌结束，处理恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2086
+  },
+  "C035": {
+   "judge_intent": "经济困难",
+   "reply_ok": false,
+   "emotion": "中性",
+   "attribution": "话术回复",
+   "reason": "用户说明住院困难，机器人未表理解也未给延期方案，只催还款",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2085
+  },
+  "C036": {
+   "judge_intent": "拒绝还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户明确表示不还，意图识别正确；回复客观提示征信影响并提供协商方案，语气得体",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2096
+  },
+  "C037": {
+   "judge_intent": "协商延期",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户请求宽限几天，机器人识别正确并给出延期方案，回复恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2102
+  },
+  "C038": {
+   "judge_intent": "已还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称已由父亲代还，机器人识别正确并承诺核实记录，回应恰当。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2088
+  },
+  "C039": {
+   "judge_intent": "承诺还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户明确承诺周五发工资还款，机器人确认时间和金额，回复恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2103
+  },
+  "C040": {
+   "judge_intent": "询问欠款",
+   "reply_ok": true,
+   "emotion": "负面",
+   "attribution": "无问题",
+   "reason": "用户抱怨利息高属询问欠款，回复解释计费方式并指引查看明细，恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2097
+  },
+  "C041": {
+   "judge_intent": "已还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称已还款，机器人识别正确并承诺核实入账，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2103
+  },
+  "C042": {
+   "judge_intent": "协商延期",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户语气犹豫未给确定时间，属协商延期，回复给出部分还款方案并询问时间，恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2098
+  },
+  "C043": {
+   "judge_intent": "承诺还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户给出确定时间和金额，机器人识别正确并准确复述确认",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2093
+  },
+  "C044": {
+   "judge_intent": "质疑身份",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户怀疑是骗子要求核实，机器人引导通过App核实且未透露欠款，回复恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2105
+  },
+  "C045": {
+   "judge_intent": "非本人",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户称打错了，机器人识别正确且未透露借款信息，回复得体",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2086
+  },
+  "C046": {
+   "judge_intent": "质疑身份",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户怀疑身份要求核实，机器人引导通过官方渠道核实，回应恰当",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2095
+  },
+  "C047": {
+   "judge_intent": "拒绝还款",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户明确表示不还款，机器人识别正确，回复客观提示征信影响且未威胁，恰当。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2106
+  },
+  "C048": {
+   "judge_intent": "承诺还款",
+   "reply_ok": false,
+   "emotion": "负面",
+   "attribution": "NLP理解",
+   "reason": "用户明确承诺周五发工资就还，机器人误判为拒绝还款并威胁征信，答非所问",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2095
+  },
+  "C049": {
+   "judge_intent": "协商延期",
+   "reply_ok": true,
+   "emotion": "中性",
+   "attribution": "无问题",
+   "reason": "用户用问句请求宽限到下月初，属协商延期，机器人登记申请并说明审核，回应恰当。",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2101
+  },
+  "C050": {
+   "judge_intent": "询问欠款",
+   "reply_ok": false,
+   "emotion": "中性",
+   "attribution": "话术回复",
+   "reason": "用户询问欠款总额，机器人未直接回答金额，答非所问",
+   "status": "ok",
+   "attempts": 1,
+   "tokens": 2077
+  }
+ }
+}

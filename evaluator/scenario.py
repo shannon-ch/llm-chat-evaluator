@@ -36,6 +36,7 @@ class Scenario:
     intents: list[Intent]
     confusable_pairs: list[dict]
     high_priority: dict | None = None
+    reply_guidelines: list[str] = field(default_factory=list)
     sample_data: str | None = None
     sample_results: str | None = None
     path: Path | None = field(default=None, repr=False)
@@ -107,6 +108,10 @@ def validate(raw: dict, source: str = "配置") -> list[str]:
         if not cp.get("boundary"):
             errors.append(f"{source}：易混淆对 {pair} 缺少 `boundary`")
 
+    rg = raw.get("reply_guidelines")
+    if rg is not None and (not isinstance(rg, list) or not all(isinstance(x, str) and x.strip() for x in rg)):
+        errors.append(f"{source}：`reply_guidelines` 必须是非空字符串组成的列表")
+
     hp = raw.get("high_priority")
     if hp:
         for key in ("from_polarity", "to_polarity"):
@@ -136,6 +141,7 @@ def load(path: str | Path) -> Scenario:
                         polarity=it.get("polarity", "neutral")) for it in raw["intents"]],
         confusable_pairs=raw.get("confusable_pairs") or [],
         high_priority=raw.get("high_priority"),
+        reply_guidelines=[x.strip() for x in raw.get("reply_guidelines") or []],
         sample_data=raw.get("sample_data"),
         sample_results=raw.get("sample_results"),
         path=path,
