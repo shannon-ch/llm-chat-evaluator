@@ -2,7 +2,7 @@
 
 > 导入对话机器人日志，大模型当裁判、规则做判定，几分钟拿到带归因的 badcase 评测报告。
 
-**在线演示**：（部署后补充链接）· 打开即是演示模式，无需 API Key
+**在线演示**：<https://llm-chat-evaluator.streamlit.app/> · 打开即是演示模式，无需 API Key
 
 ![总览与分布](docs/images/overview.png)
 
